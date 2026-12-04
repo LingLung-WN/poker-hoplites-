@@ -8,8 +8,10 @@ const SOCKET_CONFIG = {
   reconnectionAttempts: Infinity,
   reconnectionDelay: 1000,
   reconnectionDelayMax: 5000,
-  timeout: 10000,
-  transports: ['websocket', 'polling']
+  timeout: 20000,
+
+  // Mulai dari polling, lalu upgrade ke WebSocket
+  transports: ['polling', 'websocket']
 };
 
 let pokerSocket = null;
@@ -21,7 +23,11 @@ function connectPokerServer() {
     return null;
   }
 
-  if (pokerSocket) return pokerSocket;
+  if (pokerSocket) {
+    return pokerSocket;
+  }
+
+  updateConnectionMessage('Menghubungkan ke server permainan...');
 
   pokerSocket = io(SOCKET_CONFIG.serverUrl, {
     autoConnect: SOCKET_CONFIG.autoConnect,
@@ -53,10 +59,12 @@ function connectPokerServer() {
 
 function updateConnectionMessage(message) {
   const element = document.getElementById('game-message');
-  if (element) element.textContent = message;
+
+  if (element) {
+    element.textContent = message;
+  }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
   connectPokerServer();
 });
-                 
