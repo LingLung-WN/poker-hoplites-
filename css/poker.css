@@ -1,16 +1,38 @@
 
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #101820;
+  color: #f1f5f9;
+  font-family: Arial, sans-serif;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 5%;
+  background: #17232d;
+  border-bottom: 1px solid #344451;
+}
+
+.topbar h1 {
+  font-size: 19px;
+  letter-spacing: 1px;
+}
+
 .back-button {
-  color: #e8bd62;
+  color: #f5c45e;
   text-decoration: none;
   font-size: 13px;
-  font-weight: bold;
 }
 
 .poker-container {
-  width: 100%;
-  max-width: 1000px;
-  margin: auto;
-  padding: 25px 15px;
+  width: min(900px, 92%);
+  margin: 30px auto;
 }
 
 .game-header {
@@ -19,158 +41,163 @@
 }
 
 .game-header h2 {
-  color: #e8bd62;
-  font-size: 27px;
-  margin-bottom: 7px;
+  color: #f5c45e;
+  margin-bottom: 6px;
 }
 
 .game-header p {
-  color: #8fa0a8;
+  color: #9eabb6;
+  margin-top: 0;
+}
+
+.lobby-container {
+  display: grid;
+  gap: 18px;
+}
+
+.lobby-status,
+.lobby-create,
+.lobby-rooms,
+#my-room {
+  background: #1b2934;
+  border: 1px solid #344451;
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.lobby-status {
+  color: #7de0a3;
+  text-align: center;
+  font-size: 14px;
+}
+
+.lobby-create h3,
+.lobby-rooms h3,
+#my-room h3 {
+  margin-top: 0;
+  color: #f5c45e;
+}
+
+label {
+  display: block;
+  margin: 14px 0 7px;
+  color: #cbd5df;
   font-size: 13px;
 }
 
-.poker-table {
-  min-height: 500px;
-  padding: 25px 15px;
-  background: radial-gradient(ellipse, #176747, #0b392d);
-  border: 10px solid #65452c;
-  border-radius: 180px;
-  box-shadow:
-    0 0 0 4px #a77b42,
-    0 15px 35px rgba(0, 0, 0, 0.5);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-  gap: 25px;
-}
-
-.table-info {
+input,
+select {
   width: 100%;
-  display: flex;
-  justify-content: space-around;
-  color: #f2d58f;
-  font-size: 12px;
-  font-weight: bold;
+  padding: 13px;
+  border-radius: 8px;
+  border: 1px solid #465967;
+  background: #101820;
+  color: white;
+  outline: none;
 }
 
-.opponents {
-  width: 100%;
-  display: flex;
-  justify-content: space-around;
-  gap: 15px;
+input:focus,
+select:focus {
+  border-color: #f5c45e;
 }
 
-.player,
-.my-player {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 7px;
-  text-align: center;
-  font-size: 12px;
-}
-
-.player span,
-.my-player span {
-  color: #c5d3ca;
-}
-
-.avatar {
-  width: 48px;
-  height: 48px;
-  display: grid;
-  place-items: center;
-  background: #253b45;
-  border: 2px solid #d5a94f;
-  border-radius: 50%;
-  font-size: 22px;
-}
-
-.community-cards,
-.my-cards {
-  display: flex;
-  justify-content: center;
-  gap: 7px;
-}
-
-.card {
-  width: 45px;
-  height: 65px;
-  display: grid;
-  place-items: center;
-  background: #f5f5f5;
-  color: #222;
-  border-radius: 6px;
-  font-size: 22px;
-  font-weight: bold;
-  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
-}
-
-.my-player {
-  margin-top: 5px;
-}
-
-.my-cards .card {
-  width: 52px;
-  height: 75px;
-  font-size: 25px;
-}
-
-.game-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-}
-
-.game-actions button {
-  min-width: 65px;
-  padding: 11px 13px;
+button {
   border: none;
-  border-radius: 6px;
-  background: #d5a94f;
+  border-radius: 8px;
+  padding: 12px 16px;
+  background: #d6a83f;
   color: #17202a;
   font-weight: bold;
+  cursor: pointer;
 }
 
-.game-actions button:disabled {
-  opacity: 0.45;
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+#create-room {
+  width: 100%;
+  margin-top: 18px;
+}
+
+.lobby-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.lobby-heading button {
+  font-size: 11px;
+  padding: 9px 12px;
+}
+
+.room-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  margin-top: 10px;
+  background: #101820;
+  border: 1px solid #344451;
+  border-radius: 9px;
+}
+
+.room-card strong {
+  color: #f5c45e;
+}
+
+.room-card p {
+  color: #aab7c2;
+  font-size: 12px;
+  margin-bottom: 0;
+}
+
+.room-card button {
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+#my-room {
+  border-color: #d6a83f;
+}
+
+#current-room-players p {
+  padding: 10px;
+  background: #101820;
+  border-radius: 7px;
+  font-size: 14px;
+}
+
+#leave-room {
+  width: 100%;
+  margin-top: 12px;
+  background: #a94444;
+  color: white;
 }
 
 .game-message {
-  color: #f2d58f;
-  font-size: 12px;
   text-align: center;
+  color: #b8c5ce;
+  font-size: 13px;
+  padding: 10px;
 }
 
-@media (max-width: 600px) {
-  .poker-table {
-    min-height: 430px;
-    border-width: 7px;
-    border-radius: 90px;
-    padding: 22px 8px;
-    gap: 20px;
+@media (max-width: 480px) {
+  .topbar h1 {
+    font-size: 15px;
   }
 
-  .card {
-    width: 37px;
-    height: 55px;
+  .poker-container {
+    width: 94%;
+    margin-top: 20px;
   }
 
-  .my-cards .card {
-    width: 45px;
-    height: 65px;
+  .lobby-create,
+  .lobby-rooms,
+  #my-room {
+    padding: 14px;
   }
-
-  .player {
-    font-size: 10px;
-  }
-
-  .game-actions button {
-    min-width: 58px;
-    padding: 10px 9px;
-    font-size: 11px;
-  }
-    }
-
+}
