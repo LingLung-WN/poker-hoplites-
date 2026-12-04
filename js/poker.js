@@ -1,55 +1,227 @@
 
 'use strict';
 
-const PokerUI = {
-  elements: {},
+document.addEventListener('DOMContentLoaded', () => {
+  const playerNameInput = document.getElementById('player-name');
+  const maxPlayersInput = document.getElementById('max-players');
 
-  init() {
-    this.elements = {
-      pot: document.getElementById('pot'),
-      playerName: document.getElementById('player-name'),
-      playerBalance: document.getElementById('player-balance'),
-      message: document.getElementById('game-message'),
-      actions: document.querySelectorAll('.game-actions button')
-    };
+  const createButton = document.getElementById('create-room');
+  const refreshButton = document.getElementById('refresh-rooms');
+  const leaveButton = document.getElementById('leave-room');
 
-    this.setMessage('Menunggu koneksi server...');
-    this.setPlayer('Pemain', '--');
-    this.setPot(0);
+  const roomList = document.getElementById('room-list');
+  const gameMessage = document.getElementById('game-message');
 
-    console.log('Poker Hoplites UI siap.');
-  },
+  const myRoom = document.getElementById('my-room');
+  const roomIdElement = document.getElementById('current-room-id');
+  const roomStatusElement = document.getElementById('current-room-status');
+  const roomCountElement = document.getElementById('current-room-count');
+  const roomPlayersElement = document.getElementById('current-room-players');
 
-  setMessage(message) {
-    if (this.elements.message) {
-      this.elements.message.textContent = message;
+  let currentRoomId = null;
+
+  function message(text) {
+    if (gameMessage) gameMessage.textContent = text;
+  }
+
+  function getPlayerName() {
+    const name = playerNameInput.value.trim();
+
+    if (!name) {
+      message('Masukkan nama pemain terlebih dahulu.');
+      playerNameInput.focus();
+      return null;
     }
-  },
 
-  setPlayer(name, balance) {
-    if (this.elements.playerName) {
-      this.elements.playerName.textContent = name;
+    return name.slice(0, 18);
+  }
+
+  function updateButtons() {
+    const connected = pokerSocket && pokerSocket.connected;
+
+    createButton.disabled = !connected || Boolean(currentRoomId);
+    refreshButton.disabled = !connected;
+    leaveButton.disabled = !connected || !currentRoomId;
+  }
+
+  function showRoom(room) {
+    if (!room) return;
+
+    currentRoomId = room.id;
+
+    myRoom.hidden = false;
+    roomIdElement.textContent = room.id;
+    roomStatusElement.textContent = room.status === 'waiting'
+      ? 'Menunggu pemain'
+      : room.status;
+
+    roomCountElement.textContent =
+      `${room.playerCount}/${room.maxPlayers}`;
+
+    roomPlayersElement.replaceChildren();
+
+    room.players.forEach((player, index) => {
+      const item = document.createElement('p');
+
+      item.textContent =
+        `${index + 1}. ${player.name}` +
+        (player.isHost ? ' (HOST)' : '');
+
+      roomPlayersElement.appendChild(item);
+    });
+
+    updateButtons();
+  }
+
+  function renderRooms(rooms) {
+    roomList.replaceChildren();
+
+    if (!Array.isArray(rooms) || rooms.length === 0) {
+      const empty = document.createElement('p');
+      empty.textContent = 'Belum ada meja tersedia.';
+      roomList.appendChild(empty);
+      return;
     }
 
-    if (this.elements.playerBalance) {
-      this.elements.playerBalance.textContent = `Saldo: ${balance}`;
-    }
-  },
+    rooms.forEach(room => {
+      const card = document.createElement('div');
+      card.className = 'room-card';
 
-  setPot(amount) {
-    if (this.elements.pot) {
-      this.elements.pot.textContent =
-        `POT: ${Number(amount).toLocaleString('id-ID')}`;
-    }
-  },
+      const info = document.createElement('div');
 
-  setActionsEnabled(enabled) {
-    this.elements.actions.forEach((button) => {
-      button.disabled = !enabled;
+      const title = document.createElement('strong');
+      title.textContent = `Meja ${room.id}`;
+
+      const details = document.createElement('p');
+      details.textContent =
+        `${room.playerCount}/${room.maxPlayers} pemain`;
+
+      info.append(title, details);
+
+      const joinButton = document.createElement('button');
+      joinButton.textContent = 'GABUNG';
+      joinButton.disabled =
+        Boolean(currentRoomId) ||
+        room.playerCount >= room.maxPlayers;
+
+      joinButton.addEventListener('click', () => {
+        joinRoom(room.id);
+      });
+
+      card.append(info, joinButton);
+      roomList.appendChild(card);
     });
   }
-};
 
-document.addEventListener('DOMContentLoaded', () => {
-  PokerUI.init();
+  function requestRoomList() {
+    if (!pokerSocket || !pokerSocket.connected) return;
+
+    pokerSocket.emit('room:list', response => {
+      if (response && response.success) {
+        renderRooms(response.rooms);
+      }
+    });
+  }
+
+  function createRoom() {
+    const playerName = getPlayerName();
+    if (!playerName) return;
+
+    pokerSocket.emit('room:create', {
+      playerName,
+      maxPlayers: Number(maxPlayersInput.value)
+    }, response => {
+      if (!response || !response.success) {
+        message(response?.message || 'Gagal membuat meja.');
+        return;
+      }
+
+      showRoom(response.room);
+      message(response.message);
+      requestRoomList();
+    });
+  }
+
+  function joinRoom(roomId) {
+    const playerName = getPlayerName();
+    if (!playerName) return;
+
+    pokerSocket.emit('room:join', {
+      roomId,
+      playerName
+    }, response => {
+      if (!response || !response.success) {
+        message(response?.message || 'Gagal bergabung.');
+        return;
+      }
+
+      showRoom(response.room);
+      message(response.message);
+      requestRoomList();
+    });
+  }
+
+  function leaveRoom() {
+    pokerSocket.emit('room:leave', response => {
+      if (!response || !response.success) {
+        message(response?.message || 'Gagal keluar dari meja.');
+        return;
+      }
+
+      currentRoomId = null;
+      myRoom.hidden = true;
+      roomPlayersElement.replaceChildren();
+
+      message(response.message);
+      updateButtons();
+      requestRoomList();
+    });
+  }
+
+  createButton.addEventListener('click', createRoom);
+  refreshButton.addEventListener('click', requestRoomList);
+  leaveButton.addEventListener('click', leaveRoom);
+
+  pokerSocket.on('connect', () => {
+    message('Terhubung ke server permainan.');
+    updateButtons();
+    requestRoomList();
+  });
+
+  pokerSocket.on('disconnect', () => {
+    message('Koneksi terputus. Menghubungkan kembali...');
+    updateButtons();
+  });
+
+  pokerSocket.on('rooms:update', renderRooms);
+
+  pokerSocket.on('room:update', room => {
+    if (room.id === currentRoomId) {
+      showRoom(room);
+    }
+
+    requestRoomList();
+  });
+
+  pokerSocket.on('room:closed', data => {
+    if (data.roomId === currentRoomId) {
+      currentRoomId = null;
+      myRoom.hidden = true;
+      roomPlayersElement.replaceChildren();
+
+      message('Meja telah ditutup.');
+      updateButtons();
+    }
+
+    requestRoomList();
+  });
+
+  if (pokerSocket.connected) {
+    message('Terhubung ke server permainan.');
+    updateButtons();
+    requestRoomList();
+  } else {
+    message('Menghubungkan ke server permainan...');
+    updateButtons();
+  }
 });
