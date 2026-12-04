@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101820">
-  <title>Meja Poker - Hoplites</title>
+  <title>Lobby Poker - Hoplites</title>
 
   <link rel="stylesheet" href="css/main.css">
   <link rel="stylesheet" href="css/poker.css">
@@ -21,67 +21,78 @@
 
     <section class="game-header">
       <h2>Texas Hold'em</h2>
-      <p>Meja permainan online</p>
+      <p>Lobby permainan online</p>
     </section>
 
-    <section class="poker-table">
+    <section class="lobby-container">
 
-      <div class="table-info">
-        <span>BLIND 10 / 20</span>
-        <span id="pot">POT: 0</span>
+      <div class="lobby-status">
+        <span id="connection-status">
+          Menghubungkan ke server...
+        </span>
       </div>
 
-      <div class="opponents">
-        <div class="player">
-          <div class="avatar">?</div>
-          <strong>Menunggu pemain</strong>
-          <span>0 chip</span>
+      <div class="lobby-create">
+        <h3>Buat Meja Baru</h3>
+
+        <label for="player-name">Nama pemain</label>
+        <input
+          type="text"
+          id="player-name"
+          maxlength="18"
+          placeholder="Masukkan nama pemain"
+          autocomplete="nickname"
+        >
+
+        <label for="max-players">Kapasitas meja</label>
+        <select id="max-players">
+          <option value="2">2 Pemain</option>
+          <option value="4">4 Pemain</option>
+          <option value="6" selected>6 Pemain</option>
+          <option value="9">9 Pemain</option>
+        </select>
+
+        <button id="create-room" disabled>
+          BUAT MEJA
+        </button>
+      </div>
+
+      <div class="lobby-rooms">
+        <div class="lobby-heading">
+          <h3>Daftar Meja</h3>
+          <button id="refresh-rooms" disabled>
+            MUAT ULANG
+          </button>
         </div>
 
-        <div class="player">
-          <div class="avatar">?</div>
-          <strong>Menunggu pemain</strong>
-          <span>0 chip</span>
+        <div id="room-list">
+          <p>Memuat daftar meja...</p>
         </div>
       </div>
 
-      <div class="community-cards">
-        <div class="card">?</div>
-        <div class="card">?</div>
-        <div class="card">?</div>
-        <div class="card">?</div>
-        <div class="card">?</div>
-      </div>
+      <section id="my-room" hidden>
+        <h3>Meja Saya</h3>
 
-      <div class="my-player">
-        <div class="my-cards">
-          <div class="card">?</div>
-          <div class="card">?</div>
-        </div>
+        <p>ID Meja: <strong id="current-room-id">-</strong></p>
+        <p>Status: <strong id="current-room-status">Menunggu pemain</strong></p>
+        <p>Pemain: <strong id="current-room-count">0/0</strong></p>
 
-        <strong id="player-name">Pemain</strong>
-        <span id="player-balance">Saldo: --</span>
-      </div>
+        <div id="current-room-players"></div>
 
-      <div class="game-actions">
-        <button disabled>FOLD</button>
-        <button disabled>CHECK</button>
-        <button disabled>CALL</button>
-        <button disabled>RAISE</button>
-      </div>
+        <button id="leave-room">
+          KELUAR DARI MEJA
+        </button>
+      </section>
 
-      <p class="game-message" id="game-message">
-        Menghubungkan ke server permainan...
+      <p id="game-message" class="game-message">
+        Menyiapkan lobby...
       </p>
 
     </section>
 
   </main>
 
-  <!-- Socket.IO Client -->
   <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
-
-  <!-- Poker Hoplites Scripts -->
   <script src="js/socket.js"></script>
   <script src="js/poker.js"></script>
 
