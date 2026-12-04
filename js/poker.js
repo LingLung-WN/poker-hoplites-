@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const createButton = document.getElementById('create-room');
   const refreshButton = document.getElementById('refresh-rooms');
+  const startButton = document.getElementById('start-game');
   const leaveButton = document.getElementById('leave-room');
 
   const roomList = document.getElementById('room-list');
@@ -19,9 +20,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const roomPlayersElement = document.getElementById('current-room-players');
 
   let currentRoomId = null;
+  let currentRoom = null;
 
   function message(text) {
-    if (gameMessage) gameMessage.textContent = text;
+    if (gameMessage) {
+      gameMessage.textContent = text;
+    }
   }
 
   function getPlayerName() {
@@ -38,22 +42,42 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function updateButtons() {
     const connected = pokerSocket && pokerSocket.connected;
+    const inRoom = Boolean(currentRoomId);
 
-    createButton.disabled = !connected || Boolean(currentRoomId);
+    createButton.disabled = !connected || inRoom;
     refreshButton.disabled = !connected;
-    leaveButton.disabled = !connected || !currentRoomId;
+    leaveButton.disabled = !connected || !inRoom;
+
+    if (currentRoom) {
+      const isHost = currentRoom.host === pokerSocket.id;
+      const isWaiting = currentRoom.status === 'waiting';
+      const enoughPlayers = currentRoom.playerCount >= 2;
+
+      startButton.hidden = !isHost;
+      startButton.disabled =
+        !connected || !isWaiting || !enoughPlayers;
+    } else {
+      startButton.hidden = true;
+      startButton.disabled = true;
+    }
   }
 
   function showRoom(room) {
     if (!room) return;
 
+    currentRoom = room;
     currentRoomId = room.id;
 
     myRoom.hidden = false;
+
     roomIdElement.textContent = room.id;
-    roomStatusElement.textContent = room.status === 'waiting'
-      ? 'Menunggu pemain'
-      : room.status;
+
+    roomStatusElement.textContent =
+      room.status === 'waiting'
+        ? 'Menunggu pemain'
+        : room.status === 'playing'
+          ? 'Sedang bermain'
+          : room.status;
 
     roomCountElement.textContent =
       `${room.playerCount}/${room.maxPlayers}`;
@@ -69,6 +93,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
       roomPlayersElement.appendChild(item);
     });
+
+    if (room.status === 'playing') {
+      message('Permainan telah dimulai!');
+    }
+
+    updateButtons();
+  }
+
+  function clearRoom() {
+    currentRoomId = null;
+    currentRoom = null;
+
+    myRoom.hidden = true;
+    roomPlayersElement.replaceChildren();
 
     updateButtons();
   }
@@ -100,6 +138,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const joinButton = document.createElement('button');
       joinButton.textContent = 'GABUNG';
+
       joinButton.disabled =
         Boolean(currentRoomId) ||
         room.playerCount >= room.maxPlayers;
@@ -161,6 +200,27 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  function startGame() {
+    if (!currentRoomId || !pokerSocket || !pokerSocket.connected) {
+      return;
+    }
+
+    startButton.disabled = true;
+    message('Memulai permainan...');
+
+    pokerSocket.emit('room:start', response => {
+      if (!response || !response.success) {
+        message(response?.message || 'Gagal memulai permainan.');
+        updateButtons();
+        return;
+      }
+
+      showRoom(response.room);
+      message(response.message);
+      requestRoomList();
+    });
+  }
+
   function leaveRoom() {
     pokerSocket.emit('room:leave', response => {
       if (!response || !response.success) {
@@ -168,18 +228,16 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      currentRoomId = null;
-      myRoom.hidden = true;
-      roomPlayersElement.replaceChildren();
+      clearRoom();
 
       message(response.message);
-      updateButtons();
       requestRoomList();
     });
   }
 
   createButton.addEventListener('click', createRoom);
   refreshButton.addEventListener('click', requestRoomList);
+  startButton.addEventListener('click', startGame);
   leaveButton.addEventListener('click', leaveRoom);
 
   pokerSocket.on('connect', () => {
@@ -205,18 +263,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   pokerSocket.on('room:closed', data => {
     if (data.roomId === currentRoomId) {
-      currentRoomId = null;
-      myRoom.hidden = true;
-      roomPlayersElement.replaceChildren();
-
+      clearRoom();
       message('Meja telah ditutup.');
-      updateButtons();
     }
 
     requestRoomList();
   });
 
-  if (pokerSocket.connected) {
+  if (pokerSocket && pokerSocket.connected) {
     message('Terhubung ke server permainan.');
     updateButtons();
     requestRoomList();
