@@ -1,85 +1,55 @@
 
+'use strict';
 
-<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101820">
-  <title>Meja Poker - Hoplites</title>
-  <link rel="stylesheet" href="css/main.css">
-  <link rel="stylesheet" href="css/poker.css">
-</head>
-<body>
+const PokerUI = {
+  elements: {},
 
-  <header class="topbar">
-    <h1>POKER HOPLITES</h1>
-    <a href="index.html" class="back-button">KEMBALI</a>
-  </header>
+  init() {
+    this.elements = {
+      pot: document.getElementById('pot'),
+      playerName: document.getElementById('player-name'),
+      playerBalance: document.getElementById('player-balance'),
+      message: document.getElementById('game-message'),
+      actions: document.querySelectorAll('.game-actions button')
+    };
 
-  <main class="poker-container">
+    this.setMessage('Menunggu koneksi server...');
+    this.setPlayer('Pemain', '--');
+    this.setPot(0);
 
-    <section class="game-header">
-      <h2>Texas Hold'em</h2>
-      <p>Meja permainan online</p>
-    </section>
+    console.log('Poker Hoplites UI siap.');
+  },
 
-    <section class="poker-table">
+  setMessage(message) {
+    if (this.elements.message) {
+      this.elements.message.textContent = message;
+    }
+  },
 
-      <div class="table-info">
-        <span>BLIND 10 / 20</span>
-        <span id="pot">POT: 0</span>
-      </div>
+  setPlayer(name, balance) {
+    if (this.elements.playerName) {
+      this.elements.playerName.textContent = name;
+    }
 
-      <div class="opponents">
-        <div class="player">
-          <div class="avatar">?</div>
-          <strong>Menunggu pemain</strong>
-          <span>0 chip</span>
-        </div>
+    if (this.elements.playerBalance) {
+      this.elements.playerBalance.textContent = `Saldo: ${balance}`;
+    }
+  },
 
-        <div class="player">
-          <div class="avatar">?</div>
-          <strong>Menunggu pemain</strong>
-          <span>0 chip</span>
-        </div>
-      </div>
+  setPot(amount) {
+    if (this.elements.pot) {
+      this.elements.pot.textContent =
+        `POT: ${Number(amount).toLocaleString('id-ID')}`;
+    }
+  },
 
-      <div class="community-cards">
-        <div class="card">?</div>
-        <div class="card">?</div>
-        <div class="card">?</div>
-        <div class="card">?</div>
-        <div class="card">?</div>
-      </div>
+  setActionsEnabled(enabled) {
+    this.elements.actions.forEach((button) => {
+      button.disabled = !enabled;
+    });
+  }
+};
 
-      <div class="my-player">
-        <div class="my-cards">
-          <div class="card">?</div>
-          <div class="card">?</div>
-        </div>
-
-        <strong id="player-name">Pemain</strong>
-        <span id="player-balance">Saldo: --</span>
-      </div>
-
-      <div class="game-actions">
-        <button disabled>FOLD</button>
-        <button disabled>CHECK</button>
-        <button disabled>CALL</button>
-        <button disabled>RAISE</button>
-      </div>
-
-      <p class="game-message" id="game-message">
-        Menghubungkan ke server permainan...
-      </p>
-
-    </section>
-
-  </main>
-
-  <script src="js/socket.js"></script>
-  <script src="js/poker.js"></script>
-</body>
-</html>
-  
+document.addEventListener('DOMContentLoaded', () => {
+  PokerUI.init();
+});
