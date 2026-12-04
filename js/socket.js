@@ -1,9 +1,8 @@
 
 'use strict';
 
-// Konfigurasi server Poker Hoplites
 const SOCKET_CONFIG = {
-  serverUrl: 'http://78.154.103.27:14661',
+  serverUrl: 'https://pokerhoplites.wispbyte.app',
   autoConnect: true,
   reconnection: true,
   reconnectionAttempts: Infinity,
@@ -22,13 +21,7 @@ function connectPokerServer() {
     return null;
   }
 
-  if (pokerSocket?.connected) {
-    return pokerSocket;
-  }
-
-  if (pokerSocket) {
-    return pokerSocket;
-  }
+  if (pokerSocket) return pokerSocket;
 
   pokerSocket = io(SOCKET_CONFIG.serverUrl, {
     autoConnect: SOCKET_CONFIG.autoConnect,
@@ -41,22 +34,18 @@ function connectPokerServer() {
   });
 
   pokerSocket.on('connect', () => {
-    console.log(
-      'Terhubung ke server Poker Hoplites:',
-      pokerSocket.id
-    );
-
+    console.log('Poker Hoplites terhubung:', pokerSocket.id);
     updateConnectionMessage('Terhubung ke server permainan.');
   });
 
   pokerSocket.on('disconnect', (reason) => {
     console.log('Koneksi terputus:', reason);
-    updateConnectionMessage('Koneksi terputus. Mencoba menghubungkan kembali...');
+    updateConnectionMessage('Koneksi terputus. Menghubungkan kembali...');
   });
 
   pokerSocket.on('connect_error', (error) => {
-    console.error('Gagal terhubung:', error.message);
-    updateConnectionMessage('Gagal terhubung ke server permainan.');
+    console.error('Koneksi gagal:', error.message);
+    updateConnectionMessage('Gagal terhubung: ' + error.message);
   });
 
   return pokerSocket;
@@ -64,13 +53,10 @@ function connectPokerServer() {
 
 function updateConnectionMessage(message) {
   const element = document.getElementById('game-message');
-
-  if (element) {
-    element.textContent = message;
-  }
+  if (element) element.textContent = message;
 }
 
-// Hubungkan otomatis setelah halaman dimuat
 document.addEventListener('DOMContentLoaded', () => {
   connectPokerServer();
 });
+                 
